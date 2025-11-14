@@ -26,3 +26,4 @@ ollama
 numpy
 pandas
 tqdm
+python-dotenv

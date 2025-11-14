@@ -73,7 +73,7 @@ Question: {query}
         response = requests.post(
             "http://127.0.0.1:11434/api/generate",
             json={
-                "model": "llama3.2:1b",  # <<< USE THIS MODEL
+                "model": "gemma2:9b",  # Google's model - excellent for document Q&A
                 "prompt": prompt,
                 "stream": False
             },
