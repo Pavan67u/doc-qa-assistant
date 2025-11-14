@@ -1,0 +1,28 @@
+# FastAPI + Server
+fastapi
+uvicorn
+
+# PDF + Data handling
+PyMuPDF
+python-multipart
+
+# NLP + Transformers
+spacy
+keybert
+nltk
+transformers
+sentence-transformers
+
+# Embedding and Vector DB
+faiss-cpu
+chromadb
+
+# OpenAI / LLM integration
+openai
+ollama
+
+
+# Utilities
+numpy
+pandas
+tqdm
