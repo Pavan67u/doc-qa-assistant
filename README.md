@@ -129,9 +129,18 @@ doc-qa-assistant/
 
 ### Backend Environment Variables
 
-```bash
-# Optional: If using OpenAI instead of Ollama
+Set the following in `backend/.env` and restart the backend to use OpenAI for answers.
+
+```dotenv
 OPENAI_API_KEY=your_api_key_here
+OPENAI_MODEL=gpt-4.1-mini
+```
+
+With an OpenAI key configured, the backend sends each question and the matching PDF excerpts to the OpenAI API. PDF indexing and retrieval still run locally. If the key is omitted, answers use Ollama. To run locally with Qwen 3.5, install it with `ollama pull qwen3.5:latest`, add the following to `backend/.env`, and restart the backend. This setting selects Ollama even when an OpenAI key is configured.
+
+```dotenv
+DOCQA_ANSWER_PROVIDER=ollama
+OLLAMA_MODEL=qwen3.5:latest
 ```
 
 ### Frontend Environment Variables

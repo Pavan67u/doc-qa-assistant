@@ -2,45 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+/* Interface audit and design passes follow unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. */
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222 47% 11%;
+    --background: 40 17% 95%;
+    --foreground: 36 10% 14%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card: 42 31% 98%;
+    --card-foreground: 36 10% 14%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover: 42 31% 98%;
+    --popover-foreground: 36 10% 14%;
 
-    --primary: 250 60% 64%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 15 55% 35%;
+    --primary-foreground: 42 31% 98%;
     
-    --primary-gradient-start: 250 60% 64%;
-    --primary-gradient-end: 265 55% 55%;
 
-    --secondary: 214 32% 91%;
-    --secondary-foreground: 222 47% 11%;
+    --secondary: 36 14% 87%;
+    --secondary-foreground: 36 10% 14%;
 
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
+    --muted: 38 19% 94%;
+    --muted-foreground: 33 9% 36%;
 
-    --accent: 217 91% 60%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 38 19% 94%;
+    --accent-foreground: 36 10% 14%;
 
     --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
+    --destructive-foreground: 42 31% 98%;
     
     --success: 142 71% 45%;
-    --success-foreground: 0 0% 100%;
+    --success-foreground: 42 31% 98%;
 
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 250 60% 64%;
+    --border: 36 14% 87%;
+    --input: 36 14% 87%;
+    --ring: 15 55% 35%;
 
     --radius: 0.75rem;
 
@@ -62,43 +58,41 @@ All colors MUST be HSL.
   }
 
   .dark {
-    --background: 222 47% 7%;
-    --foreground: 210 40% 98%;
+    --background: 36 6% 10%;
+    --foreground: 39 24% 91%;
 
-    --card: 222 47% 10%;
-    --card-foreground: 210 40% 98%;
+    --card: 36 7% 14%;
+    --card-foreground: 39 24% 91%;
 
-    --popover: 222 47% 10%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 36 7% 14%;
+    --popover-foreground: 39 24% 91%;
 
-    --primary: 250 60% 64%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 18 66% 69%;
+    --primary-foreground: 36 10% 14%;
     
-    --primary-gradient-start: 250 60% 64%;
-    --primary-gradient-end: 265 55% 55%;
 
-    --secondary: 217 33% 18%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 35 7% 20%;
+    --secondary-foreground: 39 24% 91%;
 
-    --muted: 217 33% 18%;
-    --muted-foreground: 215 20% 65%;
+    --muted: 35 7% 20%;
+    --muted-foreground: 39 9% 68%;
 
-    --accent: 217 91% 60%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 35 7% 20%;
+    --accent-foreground: 39 24% 91%;
 
     --destructive: 0 63% 31%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive-foreground: 39 24% 91%;
     
     --success: 142 71% 45%;
-    --success-foreground: 0 0% 100%;
+    --success-foreground: 42 31% 98%;
 
-    --border: 217 33% 18%;
-    --input: 217 33% 18%;
-    --ring: 250 60% 64%;
+    --border: 35 7% 20%;
+    --input: 35 8% 34%;
+    --ring: 18 66% 69%;
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
     --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-primary-foreground: 42 31% 98%;
     --sidebar-accent: 240 3.7% 15.9%;
     --sidebar-accent-foreground: 240 4.8% 95.9%;
     --sidebar-border: 240 3.7% 15.9%;
@@ -116,34 +110,80 @@ All colors MUST be HSL.
   }
 }
 
-@layer utilities {
-  .gradient-primary {
-    background: linear-gradient(135deg, hsl(var(--primary-gradient-start)), hsl(var(--primary-gradient-end)));
+@layer components {
+  .workspace {
+    font-family: "Avenir Next", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
   }
-  
-  .gradient-text {
-    background: linear-gradient(135deg, hsl(var(--primary-gradient-start)), hsl(var(--primary-gradient-end)));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+
+  .workspace-width {
+    @apply mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8;
   }
-  
-  .glass {
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+
+  .workspace-title {
+    @apply text-4xl leading-tight md:text-5xl;
+    font-family: Georgia, serif;
   }
-  
-  .animate-float {
-    animation: float 3s ease-in-out infinite;
+
+  .workspace-panel {
+    @apply rounded-xl p-4 shadow-none sm:p-6;
   }
-  
-  @keyframes float {
-    0%, 100% {
-      transform: translateY(0px);
-    }
-    50% {
-      transform: translateY(-10px);
-    }
+
+  .history-panel {
+    @apply sm:p-4;
+  }
+
+  .panel-title {
+    @apply text-xl font-medium leading-7;
+  }
+
+  .workspace .lucide {
+    width: 16px;
+    height: 16px;
+    stroke-width: 1.5;
+    flex-shrink: 0;
+  }
+
+  .document-mark, .upload-mark {
+    @apply grid shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground;
+  }
+
+  .document-mark {
+    @apply size-8;
+  }
+
+  .upload-mark {
+    @apply size-10;
+  }
+
+  .upload-target {
+    @apply flex w-full cursor-pointer items-center gap-4 rounded-lg border border-dashed border-input bg-background p-4 text-left transition-colors hover:border-primary;
+  }
+
+  .upload-target-active {
+    @apply border-primary bg-muted;
+  }
+
+  .question-suggestion {
+    @apply rounded-lg border px-3 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground;
+  }
+
+  .upload-target:focus-visible, .question-suggestion:focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-ring;
+  }
+
+  .answer-margin {
+    @apply break-words border-l-2 border-primary pl-4;
+  }
+
+  .answer-margin pre {
+    @apply overflow-x-auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace *, .workspace *::before, .workspace *::after {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
   }
 }

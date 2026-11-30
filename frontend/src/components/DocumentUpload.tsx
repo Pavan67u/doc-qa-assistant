@@ -5,8 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import axios from "axios";
+import { apiUrl } from "@/api";
 
 interface UploadedFile {
+  documentId?: string;
   name: string;
   size: number;
   timestamp: Date;
@@ -14,21 +16,15 @@ interface UploadedFile {
 }
 
 interface DocumentUploadProps {
-  onUploadSuccess: () => void;
+  onUploadSuccess: (documentId: string) => void;
+  onDocumentRemove: (documentId: string) => void;
 }
 
-export const DocumentUpload = ({ onUploadSuccess }: DocumentUploadProps) => {
+export const DocumentUpload = ({ onUploadSuccess, onDocumentRemove }: DocumentUploadProps) => {
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
-  const [isUploading, setIsUploading] = useState(false);
 
   const onDrop = useCallback(async (acceptedFiles: File[]) => {
-    const pdfFiles = acceptedFiles.filter(file => file.type === "application/pdf");
-    
-    if (pdfFiles.length !== acceptedFiles.length) {
-      toast.error("Only PDF files are allowed");
-    }
-
-    for (const file of pdfFiles) {
+    for (const file of acceptedFiles) {
       const newFile: UploadedFile = {
         name: file.name,
         size: file.size,
@@ -37,27 +33,27 @@ export const DocumentUpload = ({ onUploadSuccess }: DocumentUploadProps) => {
       };
       
       setUploadedFiles(prev => [...prev, newFile]);
-      setIsUploading(true);
 
       try {
         const formData = new FormData();
         formData.append("file", file);
 
-        await axios.post("http://localhost:8000/upload/", formData, {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        });
+        const response = await axios.post(`${apiUrl}/upload/`, formData);
+
+        const documentId = response.data.document_id;
+        if (response.data.status !== "success" || typeof documentId !== "string") {
+          throw new Error(response.data.message || "The PDF could not be indexed");
+        }
 
         setUploadedFiles(prev =>
           prev.map(f =>
             f.name === file.name && f.timestamp === newFile.timestamp
-              ? { ...f, status: "success" }
+              ? { ...f, status: "success", documentId }
               : f
           )
         );
         toast.success(`${file.name} uploaded successfully`);
-        onUploadSuccess();
+        onUploadSuccess(documentId);
       } catch (error) {
         setUploadedFiles(prev =>
           prev.map(f =>
@@ -66,15 +62,19 @@ export const DocumentUpload = ({ onUploadSuccess }: DocumentUploadProps) => {
               : f
           )
         );
-        toast.error(`Failed to upload ${file.name}`);
-      } finally {
-        setIsUploading(false);
+        const message = error instanceof Error && !axios.isAxiosError(error)
+          ? error.message
+          : axios.isAxiosError(error) && error.code === "ERR_NETWORK"
+            ? "Could not reach the document server. Check that the backend is running."
+            : `Failed to upload ${file.name}`;
+        toast.error(message);
       }
     }
   }, [onUploadSuccess]);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
+    onDropRejected: () => toast.error("Choose a PDF file"),
     accept: {
       "application/pdf": [".pdf"],
     },
@@ -82,6 +82,8 @@ export const DocumentUpload = ({ onUploadSuccess }: DocumentUploadProps) => {
   });
 
   const removeFile = (index: number) => {
+    const documentId = uploadedFiles[index]?.documentId;
+    if (documentId) onDocumentRemove(documentId);
     setUploadedFiles(prev => prev.filter((_, i) => i !== index));
   };
 
@@ -94,46 +96,24 @@ export const DocumentUpload = ({ onUploadSuccess }: DocumentUploadProps) => {
   };
 
   return (
-    <Card className="p-6 space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold gradient-text mb-2">Upload Documents</h2>
-        <p className="text-muted-foreground">
-          Upload PDF documents to ask questions about them
-        </p>
-      </div>
-
+    <Card className="workspace-panel space-y-4">
+      <h2 className="panel-title">Upload documents</h2>
       <div
-        {...getRootProps()}
-        className={`border-2 border-dashed rounded-lg p-12 text-center cursor-pointer transition-all duration-300 ${
-          isDragActive
-            ? "border-primary bg-primary/5 scale-105"
-            : "border-border hover:border-primary/50 hover:bg-muted/50"
-        }`}
+        {...getRootProps({ role: "button", "aria-label": "Choose PDF files" })}
+        className={`upload-target ${isDragActive ? "upload-target-active" : ""}`}
       >
         <input {...getInputProps()} />
-        <div className="flex flex-col items-center gap-4">
-          <div className="p-4 rounded-full gradient-primary">
-            <Upload className="h-8 w-8 text-white" />
-          </div>
-          {isDragActive ? (
-            <p className="text-lg font-medium">Drop your PDF files here...</p>
-          ) : (
-            <>
-              <p className="text-lg font-medium">
-                Drag & drop PDF files here, or click to browse
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Supports multiple file uploads
-              </p>
-            </>
-          )}
-        </div>
+        <span className="upload-mark" aria-hidden="true"><Upload /></span>
+        <span className="min-w-0">
+          <span className="block font-medium">{isDragActive ? "Drop PDFs here" : "Choose PDF files"}</span>
+          <span className="mt-1 block text-sm text-muted-foreground">Or drag and drop one or more PDFs here</span>
+        </span>
       </div>
 
       {uploadedFiles.length > 0 && (
         <div className="space-y-3">
           <h3 className="font-semibold text-sm text-muted-foreground">
-            Uploaded Files ({uploadedFiles.length})
+            Uploaded files ({uploadedFiles.length})
           </h3>
           <div className="space-y-2">
             {uploadedFiles.map((file, index) => (
@@ -141,7 +121,7 @@ export const DocumentUpload = ({ onUploadSuccess }: DocumentUploadProps) => {
                 key={index}
                 className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 border border-border"
               >
-                <File className="h-5 w-5 text-primary flex-shrink-0" />
+                <File className="h-4 w-4 text-muted-foreground flex-shrink-0" />
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-sm truncate">{file.name}</p>
                   <p className="text-xs text-muted-foreground">
@@ -154,15 +134,17 @@ export const DocumentUpload = ({ onUploadSuccess }: DocumentUploadProps) => {
                     <div className="h-5 w-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
                   )}
                   {file.status === "success" && (
-                    <Check className="h-5 w-5 text-success" />
+                    <Check className="h-4 w-4 text-success" />
                   )}
                   {file.status === "error" && (
-                    <AlertCircle className="h-5 w-5 text-destructive" />
+                    <AlertCircle className="h-4 w-4 text-destructive" />
                   )}
                   <Button
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8"
+                    aria-label={`Remove ${file.name} from the upload list`}
+                    disabled={file.status === "uploading"}
                     onClick={() => removeFile(index)}
                   >
                     <X className="h-4 w-4" />

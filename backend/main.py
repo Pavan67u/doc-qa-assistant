@@ -1,4 +1,4 @@
-from fastapi import FastAPI, UploadFile, File
+from fastapi import FastAPI, UploadFile, File, Query
 from fastapi.middleware.cors import CORSMiddleware
 from utils.document_loader import extract_text_from_pdf
 from utils.nlp_preprocess import preprocess_text
@@ -23,7 +23,7 @@ def home():
 async def upload_document(file: UploadFile = File(...)):
     try:
         # Validate file type
-        if not file.filename or not file.filename.endswith('.pdf'):
+        if not file.filename or not file.filename.lower().endswith('.pdf'):
             return {"status": "error", "message": "Only PDF files are supported"}
         
         contents = await file.read()
@@ -44,13 +44,13 @@ async def upload_document(file: UploadFile = File(...)):
         if not chunks or len(chunks) == 0:
             return {"status": "error", "message": "Could not process the document"}
         
-        add_to_vector_store(chunks, file.filename)
-        return {"status": "success", "message": f"{file.filename} processed and indexed successfully. Extracted {len(chunks)} text chunks."}
+        document_id = add_to_vector_store(chunks, file.filename)
+        return {"status": "success", "document_id": document_id, "message": f"{file.filename} processed and indexed successfully. Extracted {len(chunks)} text chunks."}
     
     except Exception as e:
         return {"status": "error", "message": f"Error processing file: {str(e)}"}
 
 @app.get("/ask/")
-async def ask_question(q: str):
-    answer = query_vector_store(q)
+async def ask_question(q: str, document_id: list[str] = Query(default=None)):
+    answer = query_vector_store(q, document_id)
     return {"query": q, "answer": answer}

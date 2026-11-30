@@ -10,7 +10,8 @@ def preprocess_text(text, chunk_size=500):
         if len(temp) + len(sentence) < chunk_size:
             temp += " " + sentence
         else:
-            chunks.append(temp.strip())
+            if temp:
+                chunks.append(temp.strip())
             temp = sentence
     if temp:
         chunks.append(temp.strip())

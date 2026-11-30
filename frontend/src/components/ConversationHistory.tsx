@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, Trash2, MessageSquare } from "lucide-react";
+import { Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -29,13 +29,14 @@ export const ConversationHistory = ({
   );
 
   return (
-    <Card className="p-4 space-y-4 h-full flex flex-col">
+    <Card className="workspace-panel history-panel space-y-4">
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="font-bold text-lg">History</h3>
+          <h2 className="panel-title">History</h2>
           <Button
             variant="ghost"
             size="sm"
+            aria-label="Clear history"
             onClick={onClearHistory}
             disabled={answers.length === 0}
           >
@@ -46,7 +47,8 @@ export const ConversationHistory = ({
         <div className="relative">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search history..."
+            aria-label="Search history"
+            placeholder="Search history"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-9"
@@ -56,8 +58,7 @@ export const ConversationHistory = ({
 
       <ScrollArea className="flex-1">
         {filteredAnswers.length === 0 ? (
-          <div className="text-center py-12 text-muted-foreground">
-            <MessageSquare className="h-12 w-12 mx-auto mb-3 opacity-50" />
+          <div className="border-t pt-4 text-muted-foreground">
             <p className="text-sm">
               {answers.length === 0
                 ? "No conversations yet"
@@ -69,7 +70,7 @@ export const ConversationHistory = ({
             {filteredAnswers.map((answer, index) => (
               <div
                 key={index}
-                className="p-3 rounded-lg bg-muted/50 hover:bg-muted cursor-pointer transition-colors border border-border"
+                className="p-3 rounded-lg bg-muted border border-border"
               >
                 <p className="font-medium text-sm line-clamp-2 mb-1">
                   {answer.question}
@@ -87,7 +88,7 @@ export const ConversationHistory = ({
       </ScrollArea>
 
       {answers.length > 0 && (
-        <div className="pt-3 border-t text-xs text-muted-foreground text-center">
+        <div className="pt-3 border-t text-xs text-muted-foreground">
           {answers.length} conversation{answers.length !== 1 ? "s" : ""}
         </div>
       )}

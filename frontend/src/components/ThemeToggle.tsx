@@ -25,12 +25,12 @@ export const ThemeToggle = () => {
       variant="outline"
       size="icon"
       onClick={toggleTheme}
-      className="rounded-full"
+      aria-label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}
     >
       {theme === "light" ? (
-        <Moon className="h-5 w-5" />
+        <Moon />
       ) : (
-        <Sun className="h-5 w-5" />
+        <Sun />
       )}
     </Button>
   );

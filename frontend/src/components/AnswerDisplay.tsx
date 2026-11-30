@@ -1,7 +1,6 @@
 import { Copy, ThumbsUp, ThumbsDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 
@@ -21,41 +20,32 @@ export const AnswerDisplay = ({ answers }: AnswerDisplayProps) => {
     toast.success("Copied to clipboard");
   };
 
-  const handleFeedback = (type: "up" | "down") => {
-    toast.success(`Thank you for your feedback!`);
+  const handleFeedback = () => {
+    toast.success("Thanks for your feedback");
   };
 
   if (answers.length === 0) {
     return (
-      <Card className="p-12 text-center">
-        <div className="flex flex-col items-center gap-4 opacity-50">
-          <div className="p-6 rounded-full bg-muted">
-            <Sparkles className="h-12 w-12" />
-          </div>
-          <div>
-            <p className="text-lg font-medium">No questions asked yet</p>
-            <p className="text-sm text-muted-foreground">
-              Upload a document and ask your first question
-            </p>
-          </div>
-        </div>
+      <Card className="workspace-panel">
+        <h2 className="panel-title">Answers</h2>
+        <p className="mt-2 text-sm text-muted-foreground">Your answers will appear here</p>
       </Card>
     );
   }
 
   return (
     <div className="space-y-4">
-      <h2 className="text-2xl font-bold gradient-text">Answers</h2>
+      <h2 className="panel-title">Answers</h2>
       <div className="space-y-4">
         {answers.map((answer, index) => (
-          <Card key={index} className="p-6 space-y-4 hover:shadow-lg transition-shadow">
+          <Card key={index} className="workspace-panel space-y-4">
             <div className="space-y-2">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1">
-                  <Badge variant="outline" className="mb-2">
+                  <p className="text-sm text-muted-foreground">
                     Question
-                  </Badge>
-                  <p className="font-semibold text-lg">{answer.question}</p>
+                  </p>
+                  <p className="mt-1 font-medium text-lg break-words">{answer.question}</p>
                 </div>
                 <span className="text-xs text-muted-foreground whitespace-nowrap">
                   {answer.timestamp.toLocaleTimeString()}
@@ -63,14 +53,14 @@ export const AnswerDisplay = ({ answers }: AnswerDisplayProps) => {
               </div>
             </div>
 
-            <div className="border-t pt-4">
-              <Badge className="mb-3 gradient-primary">Answer</Badge>
+            <div className="answer-margin">
+              <p className="mb-2 text-sm font-medium text-primary">Answer</p>
               <div className="prose prose-sm dark:prose-invert max-w-none">
                 <ReactMarkdown>{answer.answer}</ReactMarkdown>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 pt-2 border-t">
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t">
               <Button
                 variant="ghost"
                 size="sm"
@@ -82,7 +72,7 @@ export const AnswerDisplay = ({ answers }: AnswerDisplayProps) => {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => handleFeedback("up")}
+                onClick={handleFeedback}
               >
                 <ThumbsUp className="h-4 w-4 mr-2" />
                 Helpful
@@ -90,10 +80,10 @@ export const AnswerDisplay = ({ answers }: AnswerDisplayProps) => {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => handleFeedback("down")}
+                onClick={handleFeedback}
               >
                 <ThumbsDown className="h-4 w-4 mr-2" />
-                Not Helpful
+                Not helpful
               </Button>
             </div>
           </Card>
@@ -102,18 +92,3 @@ export const AnswerDisplay = ({ answers }: AnswerDisplayProps) => {
     </div>
   );
 };
-
-const Sparkles = ({ className }: { className?: string }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-  >
-    <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
-  </svg>
-);
